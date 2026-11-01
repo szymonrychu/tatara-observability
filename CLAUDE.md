@@ -2,27 +2,16 @@
 
 ## What this repo is
 
-The platform's observability-as-code: agent-adjustable Grafana alert rules,
-applied to Grafana via terraform on merge. Agents edit only `alerts/tatara-*.yaml`
-- the simple `name` / `queries[].expression` / `math_operator` / `threshold` /
-`for` / `keep_firing_for` / `decimal_points` / `annotations` / `labels` schema.
-A key that schema does not declare is SILENTLY DROPPED by terraform, so adding a
-new Grafana attribute means editing `modules/grafana_alert/{variables,main}.tf`
-too; `scripts/check_alert_schema.py` fails CI on any undeclared key. A PR posts
-a sticky `terraform plan`; merge to `main` runs `terraform apply` (Grafana
-Editor SA token, S3 state).
-
-Alerts carry `homelab=true` + `system=tatara` + `component` + `severity`. A
-firing tatara alert routes to `/operator/webhooks/tatara/grafana` -> an
-`incident` Task -> a brainstorming issue.
+The platform's observability-as-code: Grafana dashboards (`dashboards/*.json`) in the
+`Tatara` folder, applied via terraform on merge. Tatara is retired, so no alert rules are
+managed here any more. A PR posts a sticky `terraform plan`; merge to `main` runs the
+apply (Grafana Editor SA token, S3 state).
 
 ## What this repo is NOT
 
-- Not a code component. No Go, no Dockerfile, no chart. Terraform and alert YAML.
+- Not a code component. No Go, no Dockerfile, no chart. Terraform and dashboard JSON.
 - Not the routing. Contact points and the notification policy stay in
-  `infra/terraform/grafana`; this repo owns the `Tatara` folder and the
-  `tatara-*` rule groups. Routing is by label and works regardless of owner.
-- Not dashboards (yet). Possible later; out of scope now.
+  `infra/terraform/grafana`; this repo owns the `Tatara` folder and its dashboards. Routing is by label and works regardless of owner.
 
 <!-- BEGIN tatara-shared-contract (generated from tatara-agent-skills/template/CLAUDE-shared.md - do not edit below this line) -->
 ## The tatara platform
@@ -213,9 +202,5 @@ Everything else applies unchanged - a terraform module is as capable of
 tech-debt as a Go package.
 
 ## Local notes
-
-- The silent-drop failure mode is the whole reason `check_alert_schema.py`
-  exists. An alert attribute that is not in `variables.tf` does not error, it
-  simply never reaches Grafana. Never bypass that check to land an alert.
-- An alert that fires opens an incident Task and burns an agent pod. Tune
-  thresholds against real series before merging, not after the first page.
+- Dashboard panels on a metric nobody emits render empty silently; the provenance checks
+  in `alert-rules-lint.yml` guard that. Run them before merging a dashboard change.

@@ -1409,15 +1409,6 @@ class DashboardThresholdRange(unittest.TestCase):
 
 
 class RealFilesPass(unittest.TestCase):
-    def test_all_committed_alert_files_pass(self):
-        paths = sorted(str(p) for p in ALERTS_DIR.glob("*.yaml"))
-        self.assertTrue(paths, "expected alerts/*.yaml to exist")
-        violations = lint.lint_paths(paths)
-        self.assertEqual(
-            violations, [], "committed alert rules must satisfy the convention:\n"
-            + "\n".join(str(v) for v in violations),
-        )
-
     def test_all_committed_dashboards_pass(self):
         paths = sorted(str(p) for p in DASHBOARDS_DIR.glob("*.json"))
         self.assertTrue(paths, "expected dashboards/*.json to exist")
@@ -1427,9 +1418,8 @@ class RealFilesPass(unittest.TestCase):
             + "\n".join(str(v) for v in violations),
         )
 
-    def test_default_paths_cover_both_surfaces(self):
+    def test_default_paths_cover_dashboards(self):
         paths = lint._default_paths()
-        self.assertTrue(any(p.endswith(".yaml") for p in paths))
         self.assertTrue(any(p.endswith(".json") for p in paths))
 
 
